@@ -1,0 +1,22 @@
+SIMS_App/
+│
+├── index.html              (الصفحة الرئيسية - شاشة الأيقونات)
+├── login.html              (صفحة تسجيل الدخول)
+├── register.html           (صفحة التسجيل)
+├── style.css               (الملف المشترك للتنسيقات)
+├── script.js               (الملف المشترك للوظائف)
+│
+├── pages/                  (مجلد الصفحات الداخلية)
+│   ├── dashboard.html      (لوحة المعلومات)
+│   ├── add-product.html    (إضافة منتج)
+│   ├── sell-product.html   (بيع منتجات)
+│   ├── forecast.html       (التنبؤ بالمشتريات)
+│   ├── economic-order.html (الكمية الاقتصادية)
+│   ├── inventory.html      (جرد حساب)
+│   ├── transactions.html   (تسجيل المعاملات)
+│   ├── debts.html          (الديون)
+│   ├── invoices.html       (الفواتير)
+│   └── settings.html       (الضبط)
+│
+└── assets/                 (مجلد الملفات المساعدة)
+    └── images/             (للصور)

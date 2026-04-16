@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMS | بيع منتجات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .payment-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .payment-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .payment-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+        }
+        .payment-fields {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <button class="back-btn" onclick="window.location.href='../index.html'">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    <h4 class="mb-0"><i class="fas fa-shopping-cart"></i> بيع منتجات</h4>
+</div>
+
+<div class="container pb-4">
+    <div class="card">
+        <div class="card-body">
+            <div id="notificationArea" style="position: fixed; top: 80px; left: 20px; right: 20px; z-index: 9999;"></div>
+            
+            <form id="sellForm">
+                <div class="mb-3">
+                    <label class="form-label">اختر المنتج</label>
+                    <select class="form-control" id="productSelect" required onchange="loadProductDetails()">
+                        <option value="">اختر منتج...</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">الكمية</label>
+                    <input type="number" class="form-control" id="sellQuantity" required oninput="calculateRemaining()">
+                </div>
+                
+                <div class="payment-buttons">
+                    <button type="button" class="payment-btn active" data-type="cash" onclick="selectPaymentType('cash')">
+                        <i class="fas fa-money-bill-wave"></i> كاش
+                    </button>
+                    <button type="button" class="payment-btn" data-type="bank" onclick="selectPaymentType('bank')">
+                        <i class="fas fa-university"></i> تحويل بنكي
+                    </button>
+                    <button type="button" class="payment-btn" data-type="debt" onclick="selectPaymentType('debt')">
+                        <i class="fas fa-hand-holding-usd"></i> دين
+                    </button>
+                </div>
+                
+                <div id="cashFields" class="payment-fields">
+                    <div class="mb-2">
+                        <label>المبلغ المدفوع</label>
+                        <input type="number" class="form-control" id="cashAmount" placeholder="المبلغ المدفوع">
+                    </div>
+                    <div class="mb-2">
+                        <label>اسم المشتري</label>
+                        <input type="text" class="form-control" id="buyerName" placeholder="اسم المشتري">
+                    </div>
+                </div>
+                
+                <div id="bankFields" class="payment-fields" style="display:none;">
+                    <div class="mb-2">
+                        <label>رقم العملية البنكية</label>
+                        <input type="text" class="form-control" id="bankTransactionId" placeholder="رقم التحويل">
+                    </div>
+                    <div class="mb-2">
+                        <label>اسم المشتري</label>
+                        <input type="text" class="form-control" id="bankBuyerName" placeholder="اسم المشتري">
+                    </div>
+                </div>
+                
+                <div id="debtFields" class="payment-fields" style="display:none;">
+                    <div class="mb-2">
+                        <label>اسم الدائن</label>
+                        <input type="text" class="form-control" id="debtorName" placeholder="اسم الدائن">
+                    </div>
+                    <div class="mb-2">
+                        <label>تاريخ الارجاع</label>
+                        <input type="date" class="form-control" id="returnDate">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label>سعر البيع</label>
+                        <input type="number" class="form-control" id="sellPrice" readonly>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label>المتبقي</label>
+                        <input type="number" class="form-control" id="remainingQuantity" readonly>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">إتمام البيع</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- مودال الإيصال -->
+<div id="receiptModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:10000; align-items:center; justify-content:center;">
+    <div style="background:white; border-radius:20px; width:90%; max-width:400px; max-height:80vh; overflow:auto;">
+        <div style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+            <h5>إيصال البيع</h5>
+            <button onclick="closeReceipt()" style="background:none; border:none; font-size:1.5rem;">&times;</button>
+        </div>
+        <div id="receiptContent" style="padding:20px;"></div>
+        <div style="padding:15px; border-top:1px solid #eee; display:flex; gap:10px;">
+            <button class="btn btn-primary" onclick="printReceipt()">طباعة</button>
+            <button class="btn btn-secondary" onclick="closeReceipt()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let products = [];
+    let currentPaymentType = 'cash';
+    
+    function loadProducts() {
+        products = JSON.parse(localStorage.getItem('sims_products') || '[]');
+        const select = document.getElementById('productSelect');
+        if (select) {
+            select.innerHTML = '<option value="">اختر منتج...</option>';
+            products.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name} (متوفر: ${p.quantity})</option>`;
+            });
+        }
+    }
+    
+    function loadProductDetails() {
+        const id = document.getElementById('productSelect').value;
+        const product = products.find(p => p.id == id);
+        if (product) {
+            document.getElementById('sellPrice').value = product.sellingPrice;
+            document.getElementById('remainingQuantity').value = product.quantity;
+        }
+    }
+    
+    function calculateRemaining() {
+        const id = document.getElementById('productSelect').value;
+        const qty = parseInt(document.getElementById('sellQuantity').value) || 0;
+        const product = products.find(p => p.id == id);
+        if (product) {
+            document.getElementById('remainingQuantity').value = Math.max(0, product.quantity - qty);
+        }
+    }
+    
+    function selectPaymentType(type) {
+        currentPaymentType = type;
+        document.querySelectorAll('.payment-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-type') === type) btn.classList.add('active');
+        });
+        document.getElementById('cashFields').style.display = type === 'cash' ? 'block' : 'none';
+        document.getElementById('bankFields').style.display = type === 'bank' ? 'block' : 'none';
+        document.getElementById('debtFields').style.display = type === 'debt' ? 'block' : 'none';
+    }
+    
+    function showNotification(message, type) {
+        const area = document.getElementById('notificationArea');
+        const notif = document.createElement('div');
+        notif.className = `notification ${type}`;
+        notif.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+        area.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+    
+    function showReceipt(saleData) {
+        const receiptContent = document.getElementById('receiptContent');
+        const now = new Date(saleData.date);
+        
+        let html = `
+            <div style="text-align:center;">
+                <h4>SIMS</h4>
+                <p>نظام إدارة المخزون الذكي</p>
+                <hr>
+                <p><strong>رقم الفاتورة:</strong> INV-${saleData.id}</p>
+                <p><strong>التاريخ:</strong> ${now.toLocaleDateString('ar-EG')}</p>
+                <p><strong>الوقت:</strong> ${now.toLocaleTimeString('ar-EG')}</p>
+                <p><strong>نوع الدفع:</strong> ${saleData.type === 'cash' ? 'كاش' : saleData.type === 'bank' ? 'تحويل بنكي' : 'دين'}</p>
+                <hr>
+                <p><strong>المنتج:</strong> ${saleData.productName}</p>
+                <p><strong>الكمية:</strong> ${saleData.quantity}</p>
+                <p><strong>سعر الوحدة:</strong> ${saleData.price} ريال</p>
+                <p><strong>الإجمالي:</strong> ${saleData.total} ريال</p>
+        `;
+        
+        if (saleData.type === 'cash') {
+            html += `<p><strong>المبلغ المدفوع:</strong> ${saleData.paid} ريال</p>`;
+            html += `<p><strong>الباقي:</strong> ${saleData.paid - saleData.total} ريال</p>`;
+        } else if (saleData.type === 'bank') {
+            html += `<p><strong>رقم العملية:</strong> ${saleData.transactionId}</p>`;
+        } else if (saleData.type === 'debt') {
+            html += `<p><strong>اسم الدائن:</strong> ${saleData.debtorName}</p>`;
+            html += `<p><strong>تاريخ الارجاع:</strong> ${new Date(saleData.returnDate).toLocaleDateString('ar-EG')}</p>`;
+        }
+        
+        html += `
+                <p><strong>اسم المشتري:</strong> ${saleData.buyerName || saleData.debtorName || 'عميل'}</p>
+                <hr>
+                <p>${'*'.repeat(30)}</p>
+                <p>شكراً لثقتكم بنا</p>
+                <p>توقيع المستلم: _________________</p>
+            </div>
+        `;
+        
+        receiptContent.innerHTML = html;
+        document.getElementById('receiptModal').style.display = 'flex';
+    }
+    
+    function closeReceipt() {
+        document.getElementById('receiptModal').style.display = 'none';
+        window.location.href = '../index.html';
+    }
+    
+    function printReceipt() {
+        const receiptContent = document.getElementById('receiptContent').innerHTML;
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html dir="rtl">
+            <head><title>إيصال البيع</title>
+            <style>
+                body { font-family: 'Cairo', sans-serif; padding: 20px; }
+                .receipt-content { max-width: 300px; margin: auto; text-align: center; }
+            </style>
+            </head>
+            <body>${receiptContent}</body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+    
+    document.getElementById('sellForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const productId = document.getElementById('productSelect').value;
+        const quantity = parseInt(document.getElementById('sellQuantity').value);
+        const product = products.find(p => p.id == productId);
+        
+        if (!product) {
+            showNotification('الرجاء اختيار منتج', 'error');
+            return;
+        }
+        
+        if (quantity > product.quantity) {
+            showNotification('الكمية غير متوفرة', 'error');
+            return;
+        }
+        
+        const saleData = {
+            id: Date.now(),
+            productId: product.id,
+            productName: product.name,
+            quantity: quantity,
+            price: product.sellingPrice,
+            total: quantity * product.sellingPrice,
+            type: currentPaymentType,
+            date: new Date().toISOString(),
+            buyerName: ''
+        };
+        
+        if (currentPaymentType === 'cash') {
+            const paid = parseFloat(document.getElementById('cashAmount').value);
+            if (!paid) {
+                showNotification('الرجاء إدخال المبلغ المدفوع', 'error');
+                return;
+            }
+            saleData.paid = paid;
+            saleData.buyerName = document.getElementById('buyerName').value || 'عميل';
+            
+            if (paid < saleData.total) {
+                const debts = JSON.parse(localStorage.getItem('sims_debts') || '[]');
+                debts.push({
+                    id: Date.now(),
+                    saleId: saleData.id,
+                    debtorName: saleData.buyerName,
+                    productName: product.name,
+                    amount: saleData.total - paid,
+                    returnDate: null,
+                    createdAt: saleData.date
+                });
+                localStorage.setItem('sims_debts', JSON.stringify(debts));
+            }
+            
+        } else if (currentPaymentType === 'bank') {
+            const transactionId = document.getElementById('bankTransactionId').value;
+            if (!transactionId) {
+                showNotification('الرجاء إدخال رقم العملية البنكية', 'error');
+                return;
+            }
+            saleData.transactionId = transactionId;
+            saleData.buyerName = document.getElementById('bankBuyerName').value || 'عميل';
+            
+        } else if (currentPaymentType === 'debt') {
+            const debtorName = document.getElementById('debtorName').value;
+            const returnDate = document.getElementById('returnDate').value;
+            
+            if (!debtorName) {
+                showNotification('الرجاء إدخال اسم الدائن', 'error');
+                return;
+            }
+            if (!returnDate) {
+                showNotification('الرجاء إدخال تاريخ الارجاع', 'error');
+                return;
+            }
+            
+            saleData.debtorName = debtorName;
+            saleData.returnDate = returnDate;
+            
+            const debts = JSON.parse(localStorage.getItem('sims_debts') || '[]');
+            debts.push({
+                id: Date.now(),
+                saleId: saleData.id,
+                debtorName: debtorName,
+                productName: product.name,
+                amount: saleData.total,
+                returnDate: returnDate,
+                createdAt: saleData.date
+            });
+            localStorage.setItem('sims_debts', JSON.stringify(debts));
+        }
+        
+        // تحديث المخزون
+        product.quantity -= quantity;
+        localStorage.setItem('sims_products', JSON.stringify(products));
+        
+        // تسجيل المعاملة
+        const transactions = JSON.parse(localStorage.getItem('sims_transactions') || '[]');
+        transactions.push({
+            id: saleData.id,
+            type: 'sale',
+            productId: product.id,
+            productName: product.name,
+            quantity: quantity,
+            total: saleData.total,
+            paymentType: currentPaymentType,
+            date: saleData.date
+        });
+        localStorage.setItem('sims_transactions', JSON.stringify(transactions));
+        
+        // تسجيل الفاتورة
+        const invoices = JSON.parse(localStorage.getItem('sims_invoices') || '[]');
+        invoices.push(saleData);
+        localStorage.setItem('sims_invoices', JSON.stringify(invoices));
+        
+        showNotification('تمت عملية البيع بنجاح', 'success');
+        showReceipt(saleData);
+    });
+    
+    loadProducts();
+    selectPaymentType('cash');
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMS | الكمية الاقتصادية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background: #f5f5f5; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <button class="back-btn" onclick="window.location.href='../index.html'">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    <h4 class="mb-0"><i class="fas fa-calculator"></i> الكمية الاقتصادية للشراء</h4>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="info-card">
+                <i class="fas fa-chart-line fa-2x" style="color: #667eea;"></i>
+                <h3 id="totalEOQ">0</h3>
+                <small>الكمية الاقتصادية الإجمالية</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="info-card">
+                <i class="fas fa-arrow-down fa-2x" style="color: #ffbb33;"></i>
+                <h3 id="totalMin">0</h3>
+                <small>مجموع الحد الأدنى</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="info-card">
+                <i class="fas fa-chart-simple fa-2x" style="color: #00C851;"></i>
+                <h3 id="avgROP">0</h3>
+                <small>متوسط ROP</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-clock"></i> الأيام المتبقية للمنتجات
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>المنتج</th><th>تاريخ الانتهاء</th><th>الأيام المتبقية</th></tr></thead>
+                    <tbody id="remainingDaysBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-header">
+            <i class="fas fa-info-circle"></i> ملاحظات الحساب
+        </div>
+        <div class="card-body">
+            <ul>
+                <li>الكمية الاقتصادية = √(2 × الطلب السنوي × تكلفة الطلب / تكلفة التخزين)</li>
+                <li>ROP = الطلب اليومي × مدة التوريد + مخزون الأمان</li>
+                <li>الحد الأدنى = متوسط الاستهلاك اليومي × مدة التوريد</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateEOQ(product) {
+        const annualDemand = (product.sales || 10) * 12;
+        const orderingCost = 50;
+        const holdingCost = 10;
+        return Math.round(Math.sqrt((2 * annualDemand * orderingCost) / holdingCost));
+    }
+    
+    function calculateROP(product) {
+        const dailyDemand = (product.sales || 10) / 30;
+        const leadTime = 5;
+        const safetyStock = product.minQuantity * 0.2;
+        return Math.round(dailyDemand * leadTime + safetyStock);
+    }
+    
+    function calculateDaysRemaining(expiryDate) {
+        if (!expiryDate) return 'غير محدد';
+        const diff = new Date(expiryDate) - new Date();
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+        return days > 0 ? `${days} يوم` : 'منتهي';
+    }
+    
+    function loadData() {
+        const products = JSON.parse(localStorage.getItem('sims_products') || '[]');
+        
+        let totalEOQ = 0;
+        let totalMin = 0;
+        let totalROP = 0;
+        
+        const tbody = document.getElementById('remainingDaysBody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            products.forEach(p => {
+                totalEOQ += calculateEOQ(p);
+                totalMin += p.minQuantity;
+                totalROP += calculateROP(p);
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.name}</td>
+                        <td>${p.expiryDate || 'غير محدد'}</td>
+                        <td>${calculateDaysRemaining(p.expiryDate)}</td>
+                    </tr>
+                `;
+            });
+        }
+        
+        document.getElementById('totalEOQ').textContent = totalEOQ;
+        document.getElementById('totalMin').textContent = totalMin;
+        document.getElementById('avgROP').textContent = Math.round(totalROP / products.length) || 0;
+    }
+    
+    loadData();
+</script>
+</body>
+</html>

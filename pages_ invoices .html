@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMS | الفواتير</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background: #f5f5f5; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <button class="back-btn" onclick="window.location.href='../index.html'">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    <h4 class="mb-0"><i class="fas fa-file-invoice"></i> الفواتير</h4>
+</div>
+
+<div class="container pb-4">
+    <div class="card">
+        <div class="card-header">
+            <div class="btn-group w-100">
+                <button class="btn btn-sm btn-primary" onclick="loadInvoices('daily')">يومي</button>
+                <button class="btn btn-sm btn-primary" onclick="loadInvoices('weekly')">أسبوعي</button>
+                <button class="btn btn-sm btn-primary" onclick="loadInvoices('monthly')">شهري</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>رقم الفاتورة</th>
+                            <th>التاريخ</th>
+                            <th>الوقت</th>
+                            <th>النوع</th>
+                            <th>المنتج</th>
+                            <th>الكمية</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadInvoices(period) {
+        const invoices = JSON.parse(localStorage.getItem('sims_invoices') || '[]');
+        const tbody = document.getElementById('invoicesTableBody');
+        const now = new Date();
+        
+        let filtered = invoices;
+        
+        if (period === 'daily') {
+            filtered = invoices.filter(t => new Date(t.date).toDateString() === now.toDateString());
+        } else if (period === 'weekly') {
+            const weekAgo = new Date(now.setDate(now.getDate() - 7));
+            filtered = invoices.filter(t => new Date(t.date) >= weekAgo);
+        } else if (period === 'monthly') {
+            const monthAgo = new Date(now.setMonth(now.getMonth() - 1));
+            filtered = invoices.filter(t => new Date(t.date) >= monthAgo);
+        }
+        
+        if (tbody) {
+            tbody.innerHTML = '';
+            filtered.forEach(inv => {
+                const paymentType = inv.type === 'cash' ? 'كاش' : inv.type === 'bank' ? 'بنكي' : 'دين';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>INV-${inv.id}</td>
+                        <td>${new Date(inv.date).toLocaleDateString('ar-EG')}</td>
+                        <td>${new Date(inv.date).toLocaleTimeString('ar-EG')}</td>
+                        <td>${paymentType}</td>
+                        <td>${inv.productName}</td>
+                        <td>${inv.quantity}</td>
+                        <td>${inv.total} ريال</td>
+                    </tr>
+                `;
+            });
+            
+            if (tbody.innerHTML === '') {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">لا توجد فواتير</td></tr>';
+            }
+        }
+    }
+    
+    loadInvoices('daily');
+</script>
+</body>
+</html>

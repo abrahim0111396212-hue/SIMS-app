@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMS | تسجيل حساب جديد</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .register-card {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            max-width: 550px;
+            margin: 20px auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .register-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .register-header i {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 50px;
+            width: 100%;
+            color: white;
+        }
+        
+        .password-strength {
+            margin-top: 5px;
+        }
+        
+        .password-strength ul {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0 0;
+            font-size: 0.7rem;
+        }
+        
+        .password-strength ul li.valid {
+            color: #00C851;
+        }
+        
+        .password-strength ul li.invalid {
+            color: #ff4444;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+    <div class="register-header">
+        <i class="fas fa-user-plus"></i>
+        <h3 class="mt-2">إنشاء حساب جديد</h3>
+        <p class="text-muted">جميع الحقول مطلوبة</p>
+    </div>
+    
+    <div id="registerError" class="alert alert-danger" style="display: none;"></div>
+    
+    <form id="registerForm">
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-user"></i> الاسم الكامل</label>
+            <input type="text" class="form-control" id="regName" required>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-phone"></i> رقم الهاتف</label>
+            <input type="tel" class="form-control" id="regPhone" placeholder="05xxxxxxxx" required>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+            <input type="email" class="form-control" id="regEmail" placeholder="example@email.com" required>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-lock"></i> كلمة المرور</label>
+            <input type="password" class="form-control" id="regPassword" required>
+            <div class="password-strength mt-2">
+                <small>قوة كلمة المرور:</small>
+                <div class="progress mt-1" style="height: 3px;">
+                    <div id="passwordStrengthBar" class="progress-bar" style="width: 0%"></div>
+                </div>
+                <ul class="mt-2">
+                    <li id="lengthCheck" class="invalid"><i class="fas fa-circle"></i> 8 أحرف على الأقل</li>
+                    <li id="upperCheck" class="invalid"><i class="fas fa-circle"></i> حرف كبير واحد</li>
+                    <li id="lowerCheck" class="invalid"><i class="fas fa-circle"></i> حرف صغير واحد</li>
+                    <li id="numberCheck" class="invalid"><i class="fas fa-circle"></i> رقم واحد</li>
+                    <li id="specialCheck" class="invalid"><i class="fas fa-circle"></i> رمز خاص واحد (!@#$%^&*)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-check-circle"></i> تأكيد كلمة المرور</label>
+            <input type="password" class="form-control" id="regConfirmPassword" required>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-industry"></i> القطاع <span class="text-danger">*</span></label>
+            <select class="form-control" id="sectorSelect" required>
+                <option value="">-- اختر القطاع --</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label"><i class="fas fa-store"></i> الفرع <span class="text-danger">*</span></label>
+            <select class="form-control" id="branchSelect" required disabled>
+                <option value="">-- اختر القطاع أولاً --</option>
+            </select>
+        </div>
+        
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="termsCheck" required>
+            <label class="form-check-label">
+                أوافق على <a href="#" onclick="alert('شروط الاستخدام: يمنع مشاركة الحساب مع آخرين')">الشروط والأحكام</a>
+            </label>
+        </div>
+        
+        <button type="submit" class="btn-register">إنشاء حساب</button>
+    </form>
+    
+    <div class="back-link">
+        <a href="login.html">لديك حساب بالفعل؟ تسجيل الدخول</a>
+    </div>
+</div>
+
+<div id="notificationArea" style="position: fixed; top: 20px; left: 20px; right: 20px; z-index: 9999;"></div>
+
+<script src="script.js"></script>
+<script>
+    // القطاعات والفروع
+    const sectors = {
+        'صناعي': { branches: ['مصنع الرياض', 'مصنع جدة', 'مصنع الدمام', 'مصنع القصيم'] },
+        'زراعي': { branches: ['مزرعة القصيم', 'مزرعة الأحساء', 'مزرعة تبوك', 'مزرعة حائل'] },
+        'تجاري': { branches: ['مركز الرياض', 'مركز جدة', 'مركز الدمام', 'مركز مكة'] },
+        'صيدليات': { branches: ['صيدلية الرياض', 'صيدلية جدة', 'صيدلية الدمام', 'صيدلية المدينة'] },
+        'مصانع': { branches: ['مصنع الشمال', 'مصنع الجنوب', 'مصنع الشرق', 'مصنع الغرب'] },
+        'سوبرماركت': { branches: ['سوبرماركت العليا', 'سوبرماركت النهضة', 'سوبرماركت المروج', 'سوبرماركت الوادي'] },
+        'مكتبات': { branches: ['مكتبة الجامعة', 'مكتبة الثقافة', 'مكتبة المعرفة', 'مكتبة النور'] },
+        'ملابس': { branches: ['ملابس الرجال', 'ملابس النساء', 'ملابس الأطفال', 'ملابس رياضية'] },
+        'الكترونيات': { branches: ['الكترونيات الرياض', 'الكترونيات جدة', 'الكترونيات الدمام', 'الكترونيات مكة'] },
+        'أغذية': { branches: ['مواد غذائية الشرق', 'مواد غذائية الغرب', 'مواد غذائية الشمال', 'مواد غذائية الجنوب'] }
+    };
+    
+    function loadSectors() {
+        const select = document.getElementById('sectorSelect');
+        if (select) {
+            select.innerHTML = '<option value="">-- اختر القطاع --</option>';
+            Object.keys(sectors).forEach(sector => {
+                select.innerHTML += `<option value="${sector}">${sector}</option>`;
+            });
+        }
+    }
+    
+    function updateBranches() {
+        const sector = document.getElementById('sectorSelect').value;
+        const branchSelect = document.getElementById('branchSelect');
+        
+        if (sector && sectors[sector]) {
+            branchSelect.innerHTML = '<option value="">-- اختر الفرع --</option>';
+            sectors[sector].branches.forEach(branch => {
+                branchSelect.innerHTML += `<option value="${branch}">${branch}</option>`;
+            });
+            branchSelect.disabled = false;
+        } else {
+            branchSelect.innerHTML = '<option value="">-- اختر القطاع أولاً --</option>';
+            branchSelect.disabled = true;
+        }
+    }
+    
+    function validatePasswordStrength(password) {
+        const checks = {
+            length: password.length >= 8,
+            upper: /[A-Z]/.test(password),
+            lower: /[a-z]/.test(password),
+            number: /[0-9]/.test(password),
+            special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+        };
+        const isValid = Object.values(checks).every(v => v === true);
+        const percentage = (Object.values(checks).filter(v => v === true).length / 5) * 100;
+        return { checks, isValid, percentage };
+    }
+    
+    function showNotification(message, type) {
+        const area = document.getElementById('notificationArea');
+        const notif = document.createElement('div');
+        notif.className = `notification ${type}`;
+        notif.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+        area.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+    
+    document.getElementById('sectorSelect')?.addEventListener('change', updateBranches);
+    
+    document.getElementById('regPassword')?.addEventListener('input', function(e) {
+        const result = validatePasswordStrength(e.target.value);
+        const checks = ['lengthCheck', 'upperCheck', 'lowerCheck', 'numberCheck', 'specialCheck'];
+        const checkNames = ['length', 'upper', 'lower', 'number', 'special'];
+        
+        checks.forEach((check, i) => {
+            const el = document.getElementById(check);
+            if (el) {
+                el.className = result.checks[checkNames[i]] ? 'valid' : 'invalid';
+                const icon = result.checks[checkNames[i]] ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-circle"></i>';
+                el.innerHTML = icon + ' ' + el.textContent.replace(/<[^>]*>/g, '');
+            }
+        });
+        
+        const bar = document.getElementById('passwordStrengthBar');
+        if (bar) {
+            bar.style.width = result.percentage + '%';
+            bar.style.backgroundColor = result.percentage < 40 ? '#ff4444' : result.percentage < 70 ? '#ffbb33' : '#00C851';
+        }
+    });
+    
+    document.getElementById('registerForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('regName').value;
+        const phone = document.getElementById('regPhone').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('regConfirmPassword').value;
+        const sector = document.getElementById('sectorSelect').value;
+        const branch = document.getElementById('branchSelect').value;
+        
+        let users = JSON.parse(localStorage.getItem('sims_users') || '[]');
+        
+        if (users.find(u => u.email === email)) {
+            showNotification('البريد الإلكتروني مسجل بالفعل', 'error');
+            return;
+        }
+        
+        if (users.find(u => u.phone === phone)) {
+            showNotification('رقم الهاتف مسجل بالفعل', 'error');
+            return;
+        }
+        
+        const passwordCheck = validatePasswordStrength(password);
+        if (!passwordCheck.isValid) {
+            showNotification('كلمة المرور غير متوافقة مع الشروط', 'error');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showNotification('كلمة المرور غير متطابقة', 'error');
+            return;
+        }
+        
+        if (!sector) {
+            showNotification('الرجاء اختيار القطاع', 'error');
+            return;
+        }
+        
+        if (!branch) {
+            showNotification('الرجاء اختيار الفرع', 'error');
+            return;
+        }
+        
+        const newUser = {
+            id: users.length + 1,
+            name: name,
+            email: email,
+            phone: phone,
+            password: password,
+            sector: sector,
+            branch: branch,
+            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=667eea&color=fff&bold=true&length=2`
+        };
+        
+        users.push(newUser);
+        localStorage.setItem('sims_users', JSON.stringify(users));
+        
+        showNotification('تم إنشاء الحساب بنجاح', 'success');
+        setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+    });
+    
+    loadSectors();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

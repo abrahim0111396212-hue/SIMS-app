@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMS | الديون</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background: #f5f5f5; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <button class="back-btn" onclick="window.location.href='../index.html'">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    <h4 class="mb-0"><i class="fas fa-money-bill-wave"></i> الديون وباقي الحساب</h4>
+</div>
+
+<div class="container pb-4">
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>الدائن</th>
+                            <th>المنتج</th>
+                            <th>المبلغ</th>
+                            <th>تاريخ الارجاع</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debtsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadDebts() {
+        const debts = JSON.parse(localStorage.getItem('sims_debts') || '[]');
+        const tbody = document.getElementById('debtsTableBody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            debts.forEach(d => {
+                const isOverdue = d.returnDate && new Date(d.returnDate) < new Date();
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${new Date(d.createdAt).toLocaleDateString('ar-EG')}</td>
+                        <td>${d.debtorName}</td>
+                        <td>${d.productName}</td>
+                        <td>${d.amount} ريال</td>
+                        <td>${d.returnDate ? new Date(d.returnDate).toLocaleDateString('ar-EG') : '-'}</td>
+                        <td><span class="status-${isOverdue ? 'critical' : 'medium'}">${isOverdue ? 'منتهي' : 'قيد الانتظار'}</span></td>
+                    </tr>
+                `;
+            });
+            
+            if (tbody.innerHTML === '') {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">لا توجد ديون مسجلة</td></tr>';
+            }
+        }
+    }
+    
+    loadDebts();
+</script>
+</body>
+</html>

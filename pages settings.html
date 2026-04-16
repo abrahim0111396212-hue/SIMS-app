@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMS | الضبط</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background: #f5f5f5; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <button class="back-btn" onclick="window.location.href='../index.html'">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    <h4 class="mb-0"><i class="fas fa-cog"></i> الضبط</h4>
+</div>
+
+<div class="container pb-4">
+    <div class="card">
+        <div class="card-body">
+            <div id="notificationArea" style="position: fixed; top: 80px; left: 20px; right: 20px; z-index: 9999;"></div>
+            
+            <form id="changePasswordForm">
+                <h6>تغيير كلمة المرور</h6>
+                <div class="mb-3">
+                    <label>كلمة المرور الحالية</label>
+                    <input type="password" class="form-control" id="currentPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label>كلمة المرور الجديدة</label>
+                    <input type="password" class="form-control" id="newPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label>تأكيد كلمة المرور الجديدة</label>
+                    <input type="password" class="form-control" id="confirmNewPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">تغيير كلمة المرور</button>
+            </form>
+            
+            <hr>
+            
+            <h6>معلومات الحساب</h6>
+            <div id="userInfo"></div>
+            
+            <hr>
+            
+            <h6>خيارات أخرى</h6>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="notificationsToggle">
+                <label class="form-check-label">تفعيل الإشعارات</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="darkModeToggle">
+                <label class="form-check-label">الوضع الليلي</label>
+            </div>
+            <button class="btn btn-outline-danger w-100 mt-3" onclick="clearAllData()">
+                <i class="fas fa-trash"></i> مسح جميع البيانات
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadUserInfo() {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (currentUser) {
+            document.getElementById('userInfo').innerHTML = `
+                <p><strong>الاسم:</strong> ${currentUser.name}</p>
+                <p><strong>البريد الإلكتروني:</strong> ${currentUser.email}</p>
+                <p><strong>رقم الهاتف:</strong> ${currentUser.phone}</p>
+                <p><strong>القطاع:</strong> ${currentUser.sector}</p>
+                <p><strong>الفرع:</strong> ${currentUser.branch}</p>
+            `;
+        }
+    }
+    
+    function showNotification(message, type) {
+        const area = document.getElementById('notificationArea');
+        const notif = document.createElement('div');
+        notif.className = `notification ${type}`;
+        notif.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+        area.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+    
+    function validatePassword(password) {
+        return password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password);
+    }
+    
+    document.getElementById('changePasswordForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmNewPassword').value;
+        
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        const users = JSON.parse(localStorage.getItem('sims_users') || '[]');
+        const user = users.find(u => u.id === currentUser.id);
+        
+        if (user.password !== currentPassword) {
+            showNotification('كلمة المرور الحالية غير صحيحة', 'error');
+            return;
+        }
+        
+        if (!validatePassword(newPassword)) {
+            showNotification('كلمة المرور الجديدة يجب أن تحتوي على 8 أحرف على الأقل، حرف كبير، حرف صغير ورقم', 'error');
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            showNotification('كلمة المرور الجديدة غير متطابقة', 'error');
+            return;
+        }
+        
+        user.password = newPassword;
+        localStorage.setItem('sims_users', JSON.stringify(users));
+        
+        if (currentUser.id === user.id) {
+            currentUser.password = newPassword;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        }
+        
+        showNotification('تم تغيير كلمة المرور بنجاح', 'success');
+        this.reset();
+    });
+    
+    function clearAllData() {
+        if (confirm('هل أنت متأكد من مسح جميع البيانات؟ هذا الإجراء لا يمكن التراجع عنه.')) {
+            localStorage.removeItem('sims_products');
+            localStorage.removeItem('sims_transactions');
+            localStorage.removeItem('sims_debts');
+            localStorage.removeItem('sims_invoices');
+            showNotification('تم مسح جميع البيانات بنجاح', 'success');
+            setTimeout(() => { window.location.href = '../index.html'; }, 1500);
+        }
+    }
+    
+    loadUserInfo();
+</script>
+</body>
+</html>
